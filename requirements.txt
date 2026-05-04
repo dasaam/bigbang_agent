@@ -1,0 +1,12 @@
+groq
+openai>=1.40.0
+pydantic
+pydantic[email]
+python-dotenv>=1.0.0
+rich>=13.7.0
+streamlit
+chromadb
+sentence-transformers
+rank-bm25
+pypdf
+numpy
