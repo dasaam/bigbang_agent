@@ -37,6 +37,7 @@ El caso de uso principal es responder preguntas sobre documentos ubicados en `da
 ├── evals/                   # Dataset, golden tests y runner
 ├── memory/                  # Checkpointing para LangGraph
 ├── rag/                     # Ingesta, embeddings, vectorstore y retrieval
+├── app.py                   # Interfaz principal con Streamlit
 ├── main_rag.py              # Demo interactiva del pipeline RAG
 ├── requirements.txt
 └── Makefile
@@ -139,13 +140,89 @@ data/CatSEP2025_seguridad.pdf
 
 ## Uso
 
+### Interfaz principal con Streamlit
+
+La forma principal de usar Bigbang RAG es desde la interfaz web de Streamlit:
+
+```bash
+.venv/bin/streamlit run app.py
+```
+
+Si tienes el entorno virtual activado, también puedes usar:
+
+```bash
+streamlit run app.py
+```
+
+La interfaz permite:
+
+- Hacer N preguntas desde la caja de chat, sin queries hardcodeadas.
+- Mantener una conversación por sesión mediante un `thread_id`.
+- Ver la respuesta final del agente como mensaje del bot.
+- Revisar la traza completa del grafo en expanders: Planner, Retriever, Executor, Verifier y Human Gate si aparece.
+- Iniciar una conversación limpia con el botón **Nueva conversación**.
+
+El botón **Nueva conversación** genera un nuevo `thread_id`, borra el historial visible del chat y limpia cualquier estado pendiente de HITL en la sesión de Streamlit. No borra documentos, no reinicia ChromaDB y no modifica el índice.
+
+El flujo HITL no se resuelve todavía desde la interfaz. Si el grafo cae naturalmente en una pausa por revisión humana, la app muestra:
+
+```text
+Aguarde un momento, se está consultando con un humano.
+```
+
+La interfaz nunca fuerza HITL: llama al agente con `force_review=False`.
+
+### Ejecutar grafo multiagente por consola
+
+El ejemplo original por consola sigue disponible:
+
+```bash
+python -m agents.multi_agent_graph
+```
+
+Este modo conserva el comportamiento de demo definido en `agents/multi_agent_graph.py`, incluyendo los ejemplos hardcodeados del bloque `__main__` y el fallback del `executor_agent`.
+
+También se puede invocar desde código:
+
+```python
+from agents.multi_agent_graph import invoke_docops, resume_docops
+
+result = invoke_docops(
+    "¿Que prendas para medicos hay?",
+    thread_id="demo",
+    verbose=True,
+    force_review=False,
+)
+
+print(result["answer"])
+```
+
+Para probar HITL desde consola o código, se puede forzar revisión humana:
+
+```python
+result = invoke_docops(
+    "¿Cuanto cuesta una camisa?",
+    thread_id="demo-hitl",
+    verbose=True,
+    force_review=True,
+)
+
+if result["interrupted"]:
+    final = resume_docops(
+        "demo-hitl",
+        {"approved": True},
+        verbose=True,
+    )
+    print(final["answer"])
+```
+
 ### Ejecutar demo RAG interactiva
 
 ```bash
 python main_rag.py
 ```
 
-Este script:
+Este script técnico:
 
 1. Elimina `./chroma_db` para comenzar desde cero.
 2. Carga los documentos de `./data/`.
@@ -187,46 +264,6 @@ Herramientas disponibles:
 - `search_docs["query"]`: busca en los documentos indexados.
 - `lookup["term"]`: busca un término dentro del último contexto recuperado.
 - `Finish["respuesta"]`: termina la ejecución.
-
-### Ejecutar grafo multiagente
-
-```bash
-python -m agents.multi_agent_graph
-```
-
-También se puede invocar desde código:
-
-```python
-from agents.multi_agent_graph import invoke_docops, resume_docops
-
-result = invoke_docops(
-    "¿Que prendas para medicos hay?",
-    thread_id="demo",
-    verbose=True,
-    force_review=False,
-)
-
-print(result["answer"])
-```
-
-Para forzar revisión humana:
-
-```python
-result = invoke_docops(
-    "¿Cuanto cuesta una camisa?",
-    thread_id="demo-hitl",
-    verbose=True,
-    force_review=True,
-)
-
-if result["interrupted"]:
-    final = resume_docops(
-        "demo-hitl",
-        {"approved": True},
-        verbose=True,
-    )
-    print(final["answer"])
-```
 
 ## Evaluaciones
 

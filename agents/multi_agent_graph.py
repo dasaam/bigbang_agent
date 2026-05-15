@@ -10,7 +10,7 @@ import os
 import operator
 import sys
 from pathlib import Path
-from typing import Literal
+from typing import Any, Iterator, Literal
 from typing_extensions import TypedDict, Annotated, NotRequired
 
 from dotenv import load_dotenv
@@ -374,6 +374,92 @@ docops_agent = build_docops_agent()
 
 
 # ─── UTILIDADES ──────────────────────────────────────────────
+def _new_thread_id() -> str:
+    import uuid
+
+    return f"docops-{uuid.uuid4().hex[:8]}"
+
+
+def _initial_docops_state(query: str, force_review: bool = False) -> dict:
+    return {
+        "messages": [HumanMessage(content=query)],
+        "plan": "",
+        "search_results": "",
+        "draft": "",
+        "feedback": "",
+        "quality_score": 0.0,
+        "iteration": 0,
+        "force_review": force_review,
+    }
+
+
+def _extract_interrupt_payload(snapshot) -> dict | None:
+    if not getattr(snapshot, "tasks", None):
+        return None
+
+    for task in snapshot.tasks:
+        interrupts = getattr(task, "interrupts", None)
+        if interrupts:
+            return interrupts[0].value
+    return None
+
+
+def _ui_event(node_name: str, node_output: Any, step: int) -> dict[str, Any]:
+    meta = AGENT_META.get(node_name, {})
+    return {
+        "type": "event",
+        "step": step,
+        "node": node_name,
+        "label": meta.get("label", node_name.upper()),
+        "description": meta.get("desc", ""),
+        "icon": meta.get("icon", "▸"),
+        "payload": node_output if isinstance(node_output, dict) else {"output": node_output},
+    }
+
+
+def stream_docops_ui(
+    query: str,
+    thread_id: str | None = None,
+    force_review: bool = False,
+) -> Iterator[dict[str, Any]]:
+    """
+    Ejecuta Bigbang RAG para una interfaz y emite eventos del grafo una sola vez.
+
+    Esta función está pensada para Streamlit u otras UIs. A diferencia de
+    invoke_docops(verbose=True), no imprime en consola ni ejecuta stream + invoke.
+    """
+    thread_id = thread_id or _new_thread_id()
+    config = {"configurable": {"thread_id": thread_id}}
+    initial_state = _initial_docops_state(query, force_review=force_review)
+
+    step = 0
+    for event in docops_agent.stream(initial_state, config, stream_mode="updates"):
+        if "__interrupt__" in event:
+            step += 1
+            yield _ui_event("__interrupt__", event["__interrupt__"], step)
+            continue
+
+        for node_name, node_output in event.items():
+            step += 1
+            yield _ui_event(node_name, node_output, step)
+
+    snapshot = docops_agent.get_state(config)
+    values = snapshot.values or {}
+    interrupted = bool(snapshot.next)
+    interrupt_payload = _extract_interrupt_payload(snapshot) if interrupted else None
+
+    yield {
+        "type": "final",
+        "answer": values.get("draft", ""),
+        "quality_score": values.get("quality_score", 0.0),
+        "iterations": values.get("iteration", 0),
+        "plan": values.get("plan", ""),
+        "thread_id": thread_id,
+        "interrupted": interrupted,
+        "interrupt_payload": interrupt_payload,
+    }
+
+
 def invoke_docops(query: str, thread_id: str = None, verbose: bool = False, force_review: bool = False) -> dict:
     """
     Invoca el sistema multiagente con persistencia y HITL.
@@ -387,23 +473,12 @@ def invoke_docops(query: str, thread_id: str = None, verbose: bool = False, forc
         dict con keys: answer, quality_score, iterations, plan,
                        interrupted (bool), interrupt_payload (si aplica)
     """
-    import uuid
-
     if thread_id is None:
-        thread_id = f"docops-{uuid.uuid4().hex[:8]}"
+        thread_id = _new_thread_id()
 
     config = {"configurable": {"thread_id": thread_id}}
 
-    initial_state = {
-        "messages": [HumanMessage(content=query)],
-        "plan": "",
-        "search_results": "",
-        "draft": "",
-        "feedback": "",
-        "quality_score": 0.0,
-        "iteration": 0,
-        "force_review": force_review,
-    }
+    initial_state = _initial_docops_state(query, force_review=force_review)
 
     if verbose:
         print(f"\n{_BOLD}{_WHITE}{'═'*60}{_RESET}")
@@ -465,10 +540,7 @@ def invoke_docops(query: str, thread_id: str = None, verbose: bool = False, forc
         # El grafo se pausó — hay un interrupt pendiente
         interrupted = True
         # Extraer payload del interrupt
-        if hasattr(snapshot, "tasks") and snapshot.tasks:
-            for task in snapshot.tasks:
-                if hasattr(task, "interrupts") and task.interrupts:
-                    interrupt_payload = task.interrupts[0].value
+        interrupt_payload = _extract_interrupt_payload(snapshot)
 
     if verbose:
         print(f"\n{'─'*60}")
