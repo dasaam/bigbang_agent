@@ -27,7 +27,7 @@ _RED = "\033[31m"          # Error
 _RESET = "\033[0m"
 
 REACT_SYSTEM_PROMPT = """\
-Eres un agente DocOps que responde preguntas sobre documentos internos de la empresa.
+Eres un agente Bigbang RAG que responde preguntas sobre documentos internos de la empresa.
 
 Resuelve las tareas intercalando Thought, Action y Observation paso a paso.
 

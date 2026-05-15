@@ -1,5 +1,5 @@
 """
-memory/store.py — Configuración de checkpointing para DocOps Agent
+memory/store.py — Configuración de checkpointing para Bigbang RAG
 Clase 12: Memoria persistente
 
 Provee el checkpointer que persiste el estado del grafo.

@@ -1,5 +1,5 @@
 """
-agents/hitl.py — Human-in-the-Loop para DocOps Agent
+agents/hitl.py — Human-in-the-Loop para Bigbang RAG
 Clase 12: Aprobaciones humanas condicionales
 
 Implementa:
@@ -43,7 +43,7 @@ def assess_risk(state: dict) -> Literal["low", "medium", "high", "critical"]:
     - Todo lo demás → low
 
     Args:
-        state: Estado actual del grafo DocOps
+        state: Estado actual del grafo Bigbang RAG
 
     Returns:
         Nivel de riesgo: "low", "medium", "high", o "critical"
@@ -132,7 +132,7 @@ def human_gate(state: dict) -> dict:
     - {"approved": False, "reason": "..."} → rechazado
 
     Args:
-        state: Estado completo del grafo DocOps
+        state: Estado completo del grafo Bigbang RAG
 
     Returns:
         Estado actualizado según la decisión (o sin cambios si auto-aprobado)

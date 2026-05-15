@@ -1,5 +1,5 @@
 """
-DocOps Agent — Sistema multiagente con LangGraph
+Bigbang RAG — Sistema multiagente con LangGraph
 Clase 11: Orquestación supervisor-workers con bucle de calidad
 
 Usa GPT-OSS-120B vía Groq (OpenAI-compatible endpoint)
@@ -105,7 +105,7 @@ react_retriever = ReactAgent(
 
 # ─── ESTADO COMPARTIDO ──────────────────────────────────────
 class DocOpsState(TypedDict):
-    """Estado compartido entre todos los agentes del sistema."""
+    """Estado compartido entre todos los agentes de Bigbang RAG."""
     messages: Annotated[list[AnyMessage], operator.add]
     plan: str  #Resultado del Planner
     search_results: str  # Resultado del Retriever
@@ -330,7 +330,7 @@ def should_revise(state: DocOpsState) -> Literal["accept", "revise"]:
 # ─── CONSTRUCCIÓN DEL GRAFO ─────────────────────────────────
 def build_docops_agent(cp=None):
     """
-    Construye el grafo multiagente del DocOps Agent.
+    Construye el grafo multiagente de Bigbang RAG.
 
     Clase 11: planner → retriever → executor → verifier → END
     Clase 12: planner → retriever → executor → verifier → human_gate → END
@@ -407,7 +407,7 @@ def invoke_docops(query: str, thread_id: str = None, verbose: bool = False, forc
 
     if verbose:
         print(f"\n{_BOLD}{_WHITE}{'═'*60}{_RESET}")
-        print(f"{_BOLD}{_WHITE}  🚀 DOCOPS MULTIAGENTE — INICIO DE EJECUCIÓN{_RESET}")
+        print(f"{_BOLD}{_WHITE}  🚀 BIGBANG RAG MULTIAGENTE — INICIO DE EJECUCIÓN{_RESET}")
         print(f"{_BOLD}{_WHITE}{'═'*60}{_RESET}")
         print(f"{_DIM}  Thread: {thread_id}{_RESET}")
         print(f"{_DIM}  Consulta: {query}{_RESET}")
@@ -591,7 +591,7 @@ if __name__ == "__main__":
     fallback = os.getenv("GROQ_FALLBACK_MODEL", "llama-3.3-70b-versatile")
 
     print(f"\n{_BOLD}{_WHITE}{'═'*60}{_RESET}")
-    print(f"{_BOLD}{_WHITE}  DocOps Agent — Sistema Multiagente con LangGraph{_RESET}")
+    print(f"{_BOLD}{_WHITE}  Bigbang RAG — Sistema Multiagente con LangGraph{_RESET}")
     print(f"{_BOLD}{_WHITE}{'═'*60}{_RESET}")
     print(f"  {_DIM}Modelo principal:{_RESET} {_CYAN}{model} via Groq{_RESET}")
     print(f"  {_DIM}Modelo fallback: {_RESET} {_YELLOW}{fallback}{_RESET}")

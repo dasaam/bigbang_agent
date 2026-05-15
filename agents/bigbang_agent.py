@@ -1,4 +1,4 @@
-"""Agente Bigbang — pipeline secuencial para consultas sobre documentos.
+"""Bigbang RAG — pipeline secuencial para consultas sobre documentos.
 
 Implementa un agente simple basado en pipeline lineal:
     Retrieve → Process → Generate
@@ -88,7 +88,7 @@ def _print_metric(label: str, value: str, color: str = DIM) -> None:
 
 @dataclass
 class AgentResult:
-    """Resultado de la ejecución del agente DocOps."""
+    """Resultado de la ejecución del agente Bigbang RAG."""
 
     query: str
     context: str = ""
@@ -142,12 +142,12 @@ class AgentResult:
 
 
 # ---------------------------------------------------------------------------
-# Agente DocOps
+# Agente Bigbang RAG
 # ---------------------------------------------------------------------------
 
 
 class DocOpsAgent:
-    """Agente secuencial para consultas sobre documentos.
+    """Agente secuencial Bigbang RAG para consultas sobre documentos.
 
     Ejecuta un pipeline de 3 pasos:
         1. **Retrieve**: busca documentos reales en ChromaDB via ToolRegistry.

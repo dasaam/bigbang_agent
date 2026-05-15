@@ -1,5 +1,5 @@
 """
-Herramientas compartidas para los agentes DocOps.
+Herramientas compartidas para los agentes Bigbang RAG.
 Búsqueda en documentos (ChromaDB), lookup y parsing de acciones.
 """
 
