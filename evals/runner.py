@@ -1,7 +1,7 @@
-"""Nivel 5 de testing: orquestador de evaluación offline.
+"""Nivel 5 de testing: orquestador de evaluación offline para Bigbang RAG.
 
 Corre un sistema bajo prueba contra un dataset completo, agrega resultados
-por categoría y guarda un reporte JSON reproducible.
+por categoría de uniformes corporativos y guarda un reporte JSON reproducible.
 """
 
 from __future__ import annotations
@@ -173,4 +173,6 @@ def _print_summary(summary: dict[str, Any], output_path: str) -> None:
 if __name__ == "__main__":
     from demos.fake_rag import answer
 
+    # Por defecto evalúa el fake RAG de ecommerce de uniformes. Para evaluar
+    # otro sistema, importa run_eval y pasa una función compatible.
     run_eval(answer)

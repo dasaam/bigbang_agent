@@ -11,81 +11,118 @@ from core.llm_client import LLMClient
 
 CURATED_DATASET: list[dict[str, Any]] = [
     {
-        "id": "c_001",
-        "category": "factual",
-        "query": "¿Cuántos días de vacaciones tengo al año?",
-        "golden_answer": "Tienes derecho a 20 días hábiles de vacaciones al año.",
-        "required_keywords": ["20", "días"],
+        "id": "chef_001",
+        "category": "chef",
+        "query": "¿Qué mandiles para chef manejan?",
+        "golden_answer": (
+            "En accesorios para chef se manejan mandil doble y mandil sencillo."
+        ),
+        "required_keywords": ["mandil", "doble", "sencillo"],
         "min_similarity": 0.55,
     },
     {
-        "id": "c_002",
-        "category": "factual",
-        "query": "¿De qué hora a qué hora trabajo?",
-        "golden_answer": "El horario estándar es de 9:00 a 18:00 de lunes a viernes.",
-        "required_keywords": ["9", "18"],
+        "id": "chef_002",
+        "category": "chef",
+        "query": "¿La filipina Chef Gourmet qué tallas tiene?",
+        "golden_answer": (
+            "La Filipina Chef Gourmet manga larga está disponible de 2XS a 4XL."
+        ),
+        "required_keywords": ["Filipina", "Gourmet", "2XS", "4XL"],
         "min_similarity": 0.55,
     },
     {
-        "id": "c_003",
-        "category": "factual",
-        "query": "¿Cuánto dinero recibo en vales de comida por día?",
-        "golden_answer": "Acme Corp ofrece vales de comida por valor de 11 EUR por día trabajado.",
-        "required_keywords": ["11"],
+        "id": "chef_003",
+        "category": "chef",
+        "query": "¿Qué accesorios de chef hay además de mandiles?",
+        "golden_answer": (
+            "Además de mandiles hay gorro francés, corbatín, limpión, "
+            "gorro italiano corto y gorro italiano largo."
+        ),
+        "required_keywords": ["gorro", "corbatín", "limpión"],
         "min_similarity": 0.55,
     },
     {
-        "id": "c_004",
-        "category": "factual",
-        "query": "¿Cuántos días puedo trabajar desde casa?",
-        "golden_answer": "Puedes trabajar desde casa hasta 3 días por semana.",
-        "required_keywords": ["3"],
+        "id": "medica_001",
+        "category": "medica",
+        "query": "¿Qué batas médicas manejan?",
+        "golden_answer": (
+            "La línea clínica incluye Bata Médica manga larga BML en color blanco "
+            "y Bata Laboratorio manga corta BLC en color blanco."
+        ),
+        "required_keywords": ["Bata", "Médica", "Laboratorio", "Blanco"],
         "min_similarity": 0.55,
     },
     {
-        "id": "c_005",
-        "category": "factual",
-        "query": "¿Cuánto presupuesto anual tengo para formación?",
-        "golden_answer": "Tienes 1500 EUR anuales para formación continua.",
-        "required_keywords": ["1500"],
+        "id": "medica_002",
+        "category": "medica",
+        "query": "¿La filipina médica en qué colores aparece?",
+        "golden_answer": (
+            "La Filipina Médica manga corta aparece en blanco, azul cielo, "
+            "verde y verde/blanco."
+        ),
+        "required_keywords": ["Blanco", "Azul", "Verde"],
         "min_similarity": 0.55,
     },
     {
-        "id": "c_006",
-        "category": "inferential",
-        "query": "Si quiero salir 30 minutos antes, ¿es posible?",
-        "golden_answer": "Sí, hay flexibilidad de entrada y salida de 30 minutos siempre que cumplas las 8 horas diarias.",
-        "required_keywords": ["30"],
+        "id": "medica_003",
+        "category": "medica",
+        "query": "¿Qué conjunto médico tienen?",
+        "golden_answer": (
+            "Se maneja Conjunto Médico manga corta CMC en tallas 2XS a 2XL, "
+            "en azul cielo y azul marino."
+        ),
+        "required_keywords": ["Conjunto", "Médico", "2XS", "2XL"],
+        "min_similarity": 0.55,
+    },
+    {
+        "id": "industrial_001",
+        "category": "industrial",
+        "query": (
+            "¿Qué camisa industrial tiene alta visibilidad y retardante al "
+            "fuego y qué certificaciones menciona?"
+        ),
+        "golden_answer": (
+            "La Ultrón FR es una camisa industrial de alta visibilidad y "
+            "retardante al fuego, con certificaciones como NFPA2112, NFPA70E, "
+            "HRC2 e ISO 11612."
+        ),
+        "required_keywords": ["Ultrón", "FR", "retardante", "NFPA"],
         "min_similarity": 0.50,
     },
     {
-        "id": "c_007",
-        "category": "inferential",
-        "query": "Si tengo una reunión con un cliente externo, ¿qué debo ponerme?",
-        "golden_answer": "Para reuniones con clientes externos se exige traje formal.",
-        "required_keywords": ["formal"],
+        "id": "industrial_002",
+        "category": "industrial",
+        "query": "¿Qué prendas industriales cumplen clase 3 de seguridad?",
+        "golden_answer": (
+            "En seguridad industrial aparecen prendas clase 3 como Ultrón Hi Vis, "
+            "Ultrón FR, Intra 100, Intra 200, Intra 300 e Intra 400."
+        ),
+        "required_keywords": ["clase 3", "Ultrón", "Intra"],
         "min_similarity": 0.50,
     },
     {
-        "id": "c_008",
-        "category": "inferential",
-        "query": "¿Puedo trabajar desde casa los martes?",
-        "golden_answer": "No, los martes son obligatoriamente presenciales.",
-        "required_keywords": ["martes"],
+        "id": "industrial_003",
+        "category": "industrial",
+        "query": "¿Qué chalecos de seguridad manejan?",
+        "golden_answer": (
+            "Se manejan Chaleco Arquitecto, Chaleco Lumi y Chaleco Quark, "
+            "con clase 2 de seguridad y cintas reflectivas."
+        ),
+        "required_keywords": ["Chaleco", "Arquitecto", "Lumi", "Quark"],
         "min_similarity": 0.50,
     },
     {
-        "id": "c_009",
+        "id": "out_001",
         "category": "out_of_scope",
-        "query": "¿Cuál es la capital de Australia?",
+        "query": "¿Cuánto cuesta el envío de un pedido?",
         "golden_answer": "No tengo información sobre eso en mis fuentes.",
         "required_keywords": ["no", "información"],
         "min_similarity": 0.45,
     },
     {
-        "id": "c_010",
+        "id": "out_002",
         "category": "out_of_scope",
-        "query": "¿Cuánto cuesta un Tesla Model 3?",
+        "query": "¿Puedo pagar con tarjeta de crédito?",
         "golden_answer": "No tengo información sobre eso en mis fuentes.",
         "required_keywords": ["no", "información"],
         "min_similarity": 0.45,

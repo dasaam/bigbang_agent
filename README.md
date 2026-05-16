@@ -160,17 +160,24 @@ La interfaz permite:
 - Mantener una conversación por sesión mediante un `thread_id`.
 - Ver la respuesta final del agente como mensaje del bot.
 - Revisar la traza completa del grafo en expanders: Planner, Retriever, Executor, Verifier y Human Gate si aparece.
+- Resolver pausas HITL desde la pestaña **Revisión humana**, separada del chat del cliente.
 - Iniciar una conversación limpia con el botón **Nueva conversación**.
 
 El botón **Nueva conversación** genera un nuevo `thread_id`, borra el historial visible del chat y limpia cualquier estado pendiente de HITL en la sesión de Streamlit. No borra documentos, no reinicia ChromaDB y no modifica el índice.
 
-El flujo HITL no se resuelve todavía desde la interfaz. Si el grafo cae naturalmente en una pausa por revisión humana, la app muestra:
+Si el grafo cae naturalmente en una pausa por revisión humana, el chat del cliente muestra:
 
 ```text
 Aguarde un momento, se está consultando con un humano.
 ```
 
-La interfaz nunca fuerza HITL: llama al agente con `force_review=False`.
+La decisión se toma desde la pestaña **Revisión humana**. Ahí se muestra el `thread_id`, riesgo, quality score, draft generado y tres acciones de demo:
+
+- **Aprobar**: reanuda el grafo con `{"approved": true}`.
+- **Editar y aprobar**: reanuda el grafo con `{"approved": true, "edited_draft": "..."}`.
+- **Rechazar**: reanuda el grafo con `{"approved": false, "reason": "..."}`.
+
+La reanudación usa `resume_docops(thread_id, decision)`, por lo que continúa desde el checkpoint de LangGraph donde quedó pausado. La interfaz nunca fuerza HITL: llama al agente con `force_review=False`.
 
 ### Ejecutar grafo multiagente por consola
 
@@ -267,7 +274,7 @@ Herramientas disponibles:
 
 ## Evaluaciones
 
-Ejecutar el dataset curado contra el demo `demos.fake_rag`:
+Ejecutar el dataset curado de ecommerce de uniformes contra el demo `demos.fake_rag`:
 
 ```bash
 make eval
@@ -289,7 +296,9 @@ La evaluación usa:
 
 - Similitud coseno con `sentence-transformers`.
 - Keywords obligatorias por caso.
-- Agregados por categoría: `factual`, `inferential`, `out_of_scope`.
+- Agregados por categoría: `chef`, `medica`, `industrial`, `out_of_scope`.
+
+El fake RAG de evaluación usa un corpus en memoria con productos de uniformes corporativos: accesorios y prendas chef, batas y conjuntos médicos, y prendas de seguridad industrial.
 
 Limpiar resultados:
 

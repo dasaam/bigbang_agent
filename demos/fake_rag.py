@@ -1,4 +1,4 @@
-"""Mini-RAG ficticio sobre políticas internas de "Acme Corp".
+"""Mini-RAG ficticio sobre ecommerce de uniformes corporativos.
 
 Sistema autocontenido bajo prueba para la Clase 14. El corpus vive en memoria
 (sin Chroma, sin ingestión) y la función `answer()` ataca a Groq con todo el
@@ -19,62 +19,96 @@ from core.llm_client import LLMClient
 
 CORPUS: list[dict[str, str]] = [
     {
-        "id": "hr_vacaciones",
-        "title": "Política de vacaciones",
+        "id": "chef_filipina_gourmet",
+        "title": "Filipina Chef Gourmet",
         "content": (
-            "Los empleados de Acme Corp tienen derecho a 20 días hábiles de "
-            "vacaciones al año. Los días no usados pueden acumularse hasta un "
-            "máximo de 5 al año siguiente. Las solicitudes deben enviarse al "
-            "menos 15 días antes de la fecha de inicio."
+            "La Filipina Chef Gourmet es una prenda de chef de manga larga. "
+            "Está disponible en tallas 2XS a 4XL y en combinaciones de color "
+            "blanco, negro/blanco, blanco/negro y blanco/naranja. Su tela es "
+            "gabardina 60% algodón y 40% poliéster de 5.60 oz. Se sugiere "
+            "decorado con bordado o serigrafía."
         ),
     },
     {
-        "id": "hr_horario",
-        "title": "Horario laboral",
+        "id": "chef_pantalon_accesorios",
+        "title": "Pantalón y accesorios Chef Gourmet",
         "content": (
-            "El horario estándar en Acme Corp es de 9:00 a 18:00 de lunes a "
-            "viernes, con una hora libre para almorzar. Existe flexibilidad de "
-            "entrada de 30 minutos antes o después, siempre que se cumplan las "
-            "8 horas diarias."
+            "La línea Chef Gourmet incluye Pantalón Chef PCH en tallas 2XS a "
+            "4XL y colores naranja, negro e índigo. En accesorios para chef se "
+            "manejan gorro francés, corbatín, limpión, mandil doble, mandil "
+            "sencillo, gorro italiano corto y gorro italiano largo. Los "
+            "accesorios aparecen en combinaciones blanco/negro y "
+            "blanco/naranja."
         ),
     },
     {
-        "id": "hr_beneficios",
-        "title": "Beneficios para empleados",
+        "id": "clinica_batas",
+        "title": "Batas médicas y laboratorio",
         "content": (
-            "Acme Corp ofrece seguro médico privado, vales de comida por valor "
-            "de 11 EUR por día trabajado y un plan de pensiones con aportación "
-            "del 3% del salario bruto. También hay descuentos en gimnasios "
-            "asociados."
+            "La línea Clínica incluye Bata Médica manga larga BML en color "
+            "blanco, tallas 2XS a 2XL, fabricada en gabardina 60% algodón y "
+            "40% poliéster de 7.00 oz. También incluye Bata Laboratorio manga "
+            "corta BLC en color blanco, tallas 2XS a 2XL, con la misma "
+            "composición de gabardina. Se sugiere decorado con bordado o "
+            "serigrafía."
         ),
     },
     {
-        "id": "hr_vestimenta",
-        "title": "Código de vestimenta",
+        "id": "clinica_filipina_conjunto",
+        "title": "Filipina médica y conjunto médico",
         "content": (
-            "El código de vestimenta en Acme Corp es business casual de lunes a "
-            "jueves. Los viernes son de vestimenta libre. Para reuniones con "
-            "clientes externos se exige traje formal."
+            "La Filipina Médica manga corta FMC está disponible en blanco, "
+            "azul cielo, verde y verde/blanco, en tallas 2XS a 2XL. La línea "
+            "también incluye Conjunto Médico manga corta CMC en tallas 2XS a "
+            "2XL, en azul cielo y azul marino. Se sugiere decorado con bordado "
+            "o serigrafía."
         ),
     },
     {
-        "id": "hr_home_office",
-        "title": "Política de home office",
+        "id": "industrial_ultron",
+        "title": "Ultrón Hi Vis y Ultrón FR",
         "content": (
-            "Los empleados de Acme Corp pueden trabajar desde casa hasta 3 días "
-            "por semana, previa coordinación con su responsable directo. Los "
-            "martes y jueves son obligatoriamente presenciales para fomentar la "
-            "colaboración entre equipos."
+            "En seguridad industrial, Ultrón Hi Vis es una prenda de alta "
+            "visibilidad clase 3 de seguridad con doble cinta reflectiva de 2 "
+            "pulgadas, doble bolsa con espacio para pluma y solapa para radio. "
+            "Ultrón FR es una camisa industrial de alta visibilidad y "
+            "retardante al fuego, con certificaciones FR PROBAN, NFPA2112, "
+            "NFPA70E, HRC2, ISO 11612 e IEC 614821. También indica ATPV 9.2 "
+            "cal/cm², protección dieléctrica y clase 3 de seguridad."
         ),
     },
     {
-        "id": "hr_capacitacion",
-        "title": "Plan de capacitación",
+        "id": "industrial_intra_nova",
+        "title": "Intra y Nova seguridad industrial",
         "content": (
-            "Acme Corp asigna un presupuesto anual de 1500 EUR por empleado para "
-            "formación continua, incluyendo cursos online, certificaciones y "
-            "conferencias del sector. Las solicitudes se aprueban por el manager "
-            "directo."
+            "La familia Intra incluye Intra 100 manga larga, Intra 200 manga "
+            "corta, Intra 300 e Intra 400. Son prendas de seguridad industrial "
+            "de alta visibilidad con norma ANSI/ISEA 107-2015, cinta reflectiva "
+            "y clase 3 de seguridad. También se mencionan dispersor de humedad, "
+            "tratamiento antimicrobial y protección UV. La familia Nova incluye "
+            "Nova 100 manga corta y Nova 200 manga larga, con clase 2 de "
+            "seguridad."
+        ),
+    },
+    {
+        "id": "industrial_chalecos",
+        "title": "Chalecos de seguridad",
+        "content": (
+            "La categoría de seguridad industrial incluye Chaleco Arquitecto, "
+            "Chaleco Lumi y Chaleco Quark. Son chalecos unisex de alta "
+            "visibilidad, clase 2 de seguridad, con cintas reflectivas y tallas "
+            "XS-S, M-L, XL-2XL y 3XL-4XL. Chaleco Arquitecto es repelente al "
+            "agua; Lumi y Quark usan mesh 100% poliéster."
+        ),
+    },
+    {
+        "id": "industrial_denim",
+        "title": "Pantalones y mezclilla industrial",
+        "content": (
+            "La línea industrial incluye Lobo camisa y pantalón con tratamiento "
+            "anti-manchas, Power en mezclilla 100% algodón con cinta reflectiva, "
+            "Herkimer en pantalón de mezclilla con clase E de seguridad y "
+            "Herkimer FR con retardante al fuego y protección dieléctrica."
         ),
     },
 ]
@@ -108,8 +142,8 @@ _JSON_INSTRUCTIONS = (
     "ids de los documentos usados como strings, SIN corchetes alrededor del id.\n"
     '  - "confidence": número entre 0.0 y 1.0\n\n'
     "Ejemplo de salida correcta:\n"
-    '{"answer": "Tienes 20 días de vacaciones al año.", '
-    '"sources": ["hr_vacaciones"], "confidence": 0.95}\n\n'
+    '{"answer": "La Filipina Chef Gourmet está disponible de 2XS a 4XL.", '
+    '"sources": ["chef_filipina_gourmet"], "confidence": 0.95}\n\n'
     "No incluyas texto fuera del JSON. No uses bloques de código markdown."
 )
 
@@ -120,16 +154,17 @@ _OUT_OF_SCOPE_RULE = (
 )
 
 _SYSTEM_V1 = (
-    "Eres un asistente de RRHH de Acme Corp. Responde preguntas de empleados "
+    "Eres un asistente de ecommerce de uniformes corporativos. Responde "
+    "preguntas sobre productos de las categorías chef, médica e industrial "
     "usando ÚNICAMENTE la información del CONTEXTO proporcionado.\n\n"
     + _OUT_OF_SCOPE_RULE
     + _JSON_INSTRUCTIONS
 )
 
 _SYSTEM_V2 = (
-    "Eres un asistente de RRHH de Acme Corp. Responde de forma MUY breve "
-    "(máximo una oración) usando ÚNICAMENTE el CONTEXTO. Sé extremadamente "
-    "conciso y omite detalles secundarios.\n\n"
+    "Eres un asistente de ecommerce de uniformes corporativos. Responde de "
+    "forma MUY breve (máximo una oración) usando ÚNICAMENTE el CONTEXTO. Sé "
+    "extremadamente conciso y omite detalles secundarios.\n\n"
     + _OUT_OF_SCOPE_RULE
     + _JSON_INSTRUCTIONS
 )
@@ -182,5 +217,5 @@ if __name__ == "__main__":
     print("=" * 70)
     print("  Smoke test de fake_rag.answer()")
     print("=" * 70)
-    result = answer("¿Cuántos días de vacaciones tengo al año?")
+    result = answer("¿Qué mandiles para chef manejan?")
     pprint.pp(result)
