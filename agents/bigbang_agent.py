@@ -156,7 +156,7 @@ class DocOpsAgent:
 
     Args:
         registry: Registro de herramientas. Si no se provee, construye uno
-            conectado a la colección ChromaDB ``novatech_docs``.
+            conectado a la colección ChromaDB ``bigbang_docs``.
         model: Modelo de Groq a utilizar.
         temperature: Temperatura para la generación.
         system_prompt: Prompt del sistema para el LLM.
@@ -170,7 +170,7 @@ class DocOpsAgent:
         model: str | None = None,
         temperature: float = 0.2,
         system_prompt: str | None = None,
-        collection_name: str = "novatech_docs",
+        collection_name: str = "bigbang_docs",
         chroma_dir: str = "./chroma_db",
     ) -> None:
         api_key = os.environ.get("GROQ_API_KEY", "")

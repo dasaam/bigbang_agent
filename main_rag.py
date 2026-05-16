@@ -143,7 +143,7 @@ def main() -> None:
     print(f"\n{CYAN}{BOLD}{'=' * 80}")
     print(f"PASO 3: Indexación en ChromaDB")
     print(f"{'=' * 80}{RESET}")
-    collection = create_vectorstore("novatech_docs")
+    collection = create_vectorstore("bigbang_docs")
     indexed = index_chunks(collection, all_chunks)
     print(f"\n  Indexación completa: {CYAN}{BOLD}{indexed} chunks indexados{RESET}")
 
@@ -177,34 +177,6 @@ def main() -> None:
         context = "\n\n---\n\n".join(r.content for r in hybrid_results)
         answer_hybrid = rag_generate(context, question)
         print(f"\n  {GREEN}{BOLD}Respuesta Hybrid Search:{RESET}\n  {GREEN}{answer_hybrid}{RESET}")
-        
-        
-        """
-        # =====================================================================
-        # PASO 8: Re-Ranking — Cross-Encoder
-        # =====================================================================
-        # Búsqueda inicial (vector)
-        subheader("A) Vector search inicial (top 10 candidatos):")
-        candidates = vector_search(collection, question, n_results=10)
-        print_chunks(candidates[:5])
-        if len(candidates) > 5:
-            info(f"    ... y {len(candidates) - 5} más")
-
-        # Reranking
-        subheader("B) Después de Re-Ranking con Cross-Encoder:")
-        t0 = time.time()
-        reranked = rerank(question, candidates, top_k=5)
-        rr_time = time.time() - t0
-
-        print_chunks(reranked, BLUE)
-        print(f"    {DIM}Re-ranking: {rr_time:.2f}s{RESET}")
-
-        context = "\n\n---\n\n".join(r.content for r in reranked)
-        answer_rr = rag_generate(context, question)
-        print(f"\n  {GREEN}{BOLD}Respuesta con Re-Ranking:{RESET}\n  {GREEN}{answer_rr}{RESET}")
-        """
-        
-
 
 
         if i < len(queries):

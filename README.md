@@ -1,22 +1,20 @@
 # Bigbang RAG
 
-Bigbang RAG es un proyecto Python para construir un asistente documental en español sobre catálogos PDF. Combina un pipeline RAG clásico con ChromaDB, embeddings locales, búsqueda híbrida BM25 + vectorial, agentes con herramientas, un agente ReAct y un grafo multiagente con verificación de calidad y Human-in-the-Loop.
+Bigbang RAG es un proyecto Python para construir un bot que permita a los clientes del ecommerce explorar el catalogo de productos en PDF para la empresa donde trabajo en español. Combina un pipeline RAG clásico con ChromaDB, embeddings locales, búsqueda híbrida BM25 + vectorial, agentes con herramientas, un agente ReAct y un grafo multiagente con verificación de calidad y Human-in-the-Loop.
 
 El caso de uso principal es responder preguntas sobre documentos ubicados en `data/`, por ejemplo catálogos de prendas para chef, médicos y seguridad.
 
 ## Características
 
-- Ingesta de documentos `.pdf`, `.txt` y `.md`.
-- Chunking por página para PDFs y por párrafos para texto/Markdown.
-- Embeddings locales con `sentence-transformers`.
-- Vector store persistente con ChromaDB.
-- Retrieval híbrido: BM25 + similitud vectorial.
-- Re-ranking opcional con cross-encoder.
+- Ingesta de documentos `.pdf` se eligio este formato ya que el catalogo actualmente esta en pdf y yo lo corte en 3 secciones  que son categorias de chef, medicos y de seguridad.
+- Chunking por página para PDFs con la herramienta pypdf, se eligio esta tecnica ya que se probo hacerlo por parrafos pero el rag no mostraba respuestas eficientes y esto porque el PDF del catalgo en la mayoria de paginas un producto es una pagina entonces para este proyecto se tomo la desicion de hacer el chinking por pagina.
+- Embeddings locales con `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` de Hugging Face este es un modelo multilenguaje.
+- Vector store persistente con ChromaDB, una base de datos vectorial local para guardar los chunks convertidos en vectores.
+- Retrieval híbrido: BM25 + similitud vectorial, para el proyecto se determino que es suficiente usar una busqueda hibrida con el algoritmo BM25, esto porque al hacer pruebas el top-k de los chunks recuperados no era suficiente para responder ciertas preguntas entonces al implementar la busqueda hibrida mejoro bastante ya que podemos buscar por terminos especifcos y a parte por similitud semantica gracias a la similitud de coseno. Por lo tanto no se implementaron las demas tecnicas multiquery, rekank y compresion para ahorrar tokens.
 - Generación de respuestas con LLM vía Groq/OpenAI-compatible API.
 - Cliente LLM configurable para Gemini o Groq.
-- Agente secuencial `Retrieve -> Process -> Generate`.
-- Agente ReAct con herramientas `search_docs`, `lookup` y `Finish`.
-- Grafo multiagente con LangGraph: planner, retriever, executor, verifier y gate humano.
+- Agente ReAct con herramientas `search_docs`, `lookup` y `Finish`, cabe resltar que este agente react hace la misma busqueda hibrida ya que la intencion es que nos responda correctametne el flujo es Pregunta -> Pensamiento -> Accion -> Observacion -> Final entonces el agente tiene la autonomina de formar su cadena de pensamiento y cuando crea que tiene la respuesta entonces llamar la herramienta de finalizar.
+- Grafo multiagente con LangGraph: planner, retriever, executor, verifier y gate humano, el retriver es una importacion de nuestro react_agent para que pueda consultar nuestro rag y la busqueda hibrida cuando el score es menor a 0.8 o hay 3 iteracion o hay palabras de riesgo se activa HITL.
 - Evaluaciones offline con golden answers, similitud semántica y keywords requeridas.
 
 ## Arquitectura
@@ -99,13 +97,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-3. Instalar dependencias opcionales para LangGraph:
-
-```bash
-pip install langgraph langchain-openai langchain-core typing-extensions
-```
-
-4. Crear archivo `.env` en la raíz del proyecto:
+3. Crear archivo `.env` en la raíz del proyecto:
 
 ```bash
 GROQ_API_KEY=tu_clave_de_groq
@@ -130,7 +122,7 @@ SQLITE_DB_PATH=docops_checkpoints.db
 DATABASE_URL=
 ```
 
-5. Verificar que existan documentos en `data/`:
+4. Verificar que existan documentos en `data/`:
 
 ```text
 data/CatSEP2025_chef.pdf
@@ -189,41 +181,7 @@ python -m agents.multi_agent_graph
 
 Este modo conserva el comportamiento de demo definido en `agents/multi_agent_graph.py`, incluyendo los ejemplos hardcodeados del bloque `__main__` y el fallback del `executor_agent`.
 
-También se puede invocar desde código:
-
-```python
-from agents.multi_agent_graph import invoke_docops, resume_docops
-
-result = invoke_docops(
-    "¿Que prendas para medicos hay?",
-    thread_id="demo",
-    verbose=True,
-    force_review=False,
-)
-
-print(result["answer"])
-```
-
-Para probar HITL desde consola o código, se puede forzar revisión humana:
-
-```python
-result = invoke_docops(
-    "¿Cuanto cuesta una camisa?",
-    thread_id="demo-hitl",
-    verbose=True,
-    force_review=True,
-)
-
-if result["interrupted"]:
-    final = resume_docops(
-        "demo-hitl",
-        {"approved": True},
-        verbose=True,
-    )
-    print(final["answer"])
-```
-
-### Ejecutar demo RAG interactiva
+### Ejecutar demo PIPELINE RAG interactiva
 
 ```bash
 python main_rag.py
@@ -240,31 +198,6 @@ Este script técnico:
 
 El script contiene pausas con `Enter` para mostrar cada etapa paso a paso.
 
-### Ejecutar agente secuencial
-
-```bash
-python -m agents.bigbang_agent
-```
-
-Usa el pipeline:
-
-```text
-Retrieve -> Process -> Generate
-```
-
-El agente Bigbang RAG abre la colección `novatech_docs` desde `./chroma_db`, recupera chunks relevantes y genera una respuesta con Groq.
-
-### Ejecutar agente ReAct
-
-El agente ReAct se usa desde código:
-
-```python
-from agents.bigbang_react_agent import ReactAgent
-
-agent = ReactAgent(max_steps=5)
-result = agent.run("¿Que prendas para medicos hay?", verbose=True)
-print(result["answer"])
-```
 
 Herramientas disponibles:
 
@@ -313,7 +246,6 @@ make clean-results
 Define los modelos `Document` y `Chunk`. Carga archivos soportados y aplica estrategias de chunking:
 
 - PDFs: `chunk_pdf_by_page`.
-- TXT/MD: `chunk_by_paragraphs`.
 
 ### `rag/embeddings.py`
 
@@ -333,18 +265,13 @@ Implementa técnicas avanzadas de recuperación:
 
 - BM25.
 - Hybrid search.
-- Multi-query.
-- Reciprocal Rank Fusion.
-- Cross-encoder reranking.
-- Compresión de contexto.
 - Pipeline avanzado RAG.
 
 ### `agents/`
 
 Contiene tres niveles de agente:
 
-- `DocOpsAgent`: pipeline lineal simple de Bigbang RAG. El nombre de clase se conserva por compatibilidad interna.
-- `ReactAgent`: ciclo Thought/Action/Observation con tools.
+- `ReactAgent`: ciclo Thought/Action/Observation con tools. Usa `agents.tools` para consultar ChromaDB. Si la colección `bigbang_docs` no existe, el tool la crea automáticamente, carga los PDFs desde `data/`, aplica chunking por página e indexa los chunks en `chroma_db/`.
 - `multi_agent_graph`: sistema LangGraph con planner, retriever, executor, verifier y gate humano.
 
 ### `core/`
@@ -380,13 +307,6 @@ export GROQ_API_KEY="tu_clave"
 
 Es normal. `sentence-transformers` descarga modelos locales la primera vez.
 
-### Error importando LangGraph o LangChain
-
-Instala las dependencias opcionales:
-
-```bash
-pip install langgraph langchain-openai langchain-core typing-extensions
-```
 
 ### Respuestas sin contexto
 
@@ -394,7 +314,7 @@ Verifica que:
 
 - `data/` tenga documentos soportados.
 - `chroma_db/` esté indexado.
-- La colección usada sea `novatech_docs`.
+- La colección usada sea `bigbang_docs`.
 - La pregunta tenga relación con los documentos.
 
 ## Estado del proyecto

@@ -53,23 +53,23 @@ Después de cada Action, recibirás:
 Observation N: [resultado de la herramienta]
 
 Ejemplo:
-Question: ¿Cuál es la política de vacaciones?
-Thought 1: Necesito buscar información sobre la política de vacaciones en los documentos internos.
-Action 1: search_docs["política vacaciones días"]
-Observation 1: [1] (politica_vacaciones.txt): Los empleados tienen derecho a 15 días hábiles de vacaciones al año...
-Thought 2: Encontré la información. La política establece 15 días hábiles anuales.
-Action 2: Finish["Según la política interna, los empleados tienen derecho a 15 días hábiles de vacaciones al año."]
+Question: ¿Qué mandiles para chef manejan?
+Thought 1: Necesito buscar accesorios de chef, especialmente mandiles, en el catálogo.
+Action 1: search_docs["mandiles accesorios chef"]
+Observation 1: [1] (CatSEP2025_chef.pdf): ACCESORIOS CHEF ... Mandil doble ... Mandil sencillo ... Gorro Francés ... Corbatín ... Limpión ...
+Thought 2: Encontré evidencia de mandil doble y mandil sencillo dentro de accesorios chef.
+Action 2: Finish["En accesorios para chef se manejan mandil doble y mandil sencillo. También aparecen otros accesorios como gorro francés, corbatín, limpión y gorros italianos."]
 
 Ejemplo 2 (búsqueda fallida):
-Question: ¿Cómo se solicita equipo de cómputo nuevo?
-Thought 1: Necesito buscar el proceso para solicitar equipo de cómputo.
-Action 1: search_docs["solicitud equipo cómputo"]
-Observation 1: No se encontraron documentos relevantes para: 'solicitud equipo cómputo'. Intenta reformular.
-Thought 2: La búsqueda no encontró resultados. Voy a intentar con términos más generales.
-Action 2: search_docs["proceso equipamiento hardware"]
-Observation 2: [1] (manual_onboarding.txt): Para solicitar equipo nuevo, contacta al área de TI...
-Thought 3: Ahora sí encontré información relevante sobre el proceso.
-Action 3: Finish["Para solicitar equipo de cómputo nuevo, debes contactar al área de TI según el manual de onboarding."]
+Question: ¿Tienen ropa para doctores?
+Thought 1: La pregunta usa un término general. Buscaré primero "ropa doctores" en los documentos.
+Action 1: search_docs["ropa doctores"]
+Observation 1: No se encontraron documentos relevantes para: 'ropa doctores'. Intenta reformular.
+Thought 2: Debo reformular con términos del catálogo: médica, clínica, bata, filipina y conjunto.
+Action 2: search_docs["clínica bata médica filipina conjunto médico"]
+Observation 2: [1] (CatSEP2025_medic.pdf): CLÍNICA ... Bata Médica Manga Larga (BML) ... Filipina Médica Manga Corta (FMC) ... Bata Laboratorio Manga Corta (BLC) ... Conjunto Médico Manga Corta (CMC) ...
+Thought 3: Ahora tengo evidencia de varias prendas médicas del catálogo.
+Action 3: Finish["Sí. En la línea clínica se manejan Bata Médica manga larga, Filipina Médica manga corta, Bata Laboratorio manga corta y Conjunto Médico manga corta."]
 """
 
 

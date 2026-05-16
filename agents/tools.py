@@ -42,7 +42,7 @@ _hybrid_retriever_cache: HybridRetriever | None = None
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CHROMA_DIR = str(PROJECT_ROOT / "chroma_db")
 DATA_DIR = str(PROJECT_ROOT / "data")
-COLLECTION_NAME = "novatech_docs"
+COLLECTION_NAME = "bigbang_docs"
 
 
 def _get_collection() -> chromadb.Collection:
