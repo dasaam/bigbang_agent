@@ -46,7 +46,7 @@ El caso de uso principal es responder preguntas sobre documentos ubicados en `da
 ```mermaid
 flowchart LR
     A[Documentos en data/] --> B[Ingesta]
-    B --> C[Chunking por pagina/parrafo]
+    B --> C[Chunking por pagina]
     C --> D[Embeddings locales]
     D --> E[ChromaDB]
     E --> F[Busqueda vectorial]
@@ -77,10 +77,8 @@ flowchart TD
 
 - Python 3.10 o superior.
 - Una clave de Groq para ejecutar los scripts principales basados en `GROQ_API_KEY`.
-- Opcionalmente una clave de Gemini si se usa `core.llm_client.LLMClient` con `LLM_PROVIDER=gemini`.
-- Espacio en disco para modelos de `sentence-transformers`. La primera ejecución descarga modelos locales.
-
-> Nota: `agents/multi_agent_graph.py` usa `langchain-openai`, `langchain-core` y `langgraph`. Si vas a usar el grafo multiagente, instala esas dependencias además de `requirements.txt`.
+- Opcionalmente, una clave de Gemini si se usa `core.llm_client.LLMClient` con `LLM_PROVIDER=gemini`.
+- Espacio en disco para modelos de `sentence-transformers`. La primera ejecución puede descargar modelos locales.
 
 ## Setup
 
@@ -91,13 +89,19 @@ python -m venv .venv
 source .venv/bin/activate
 ```
 
-2. Instalar dependencias base:
+2. Instalar dependencias:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-3. Crear archivo `.env` en la raíz del proyecto:
+3. Crear archivo `.env` a partir de `.env.example`:
+
+```bash
+cp .env.example .env
+```
+
+Configura al menos:
 
 ```bash
 GROQ_API_KEY=tu_clave_de_groq
@@ -105,21 +109,14 @@ GROQ_MODEL=openai/gpt-oss-120b
 GROQ_FALLBACK_MODEL=llama-3.3-70b-versatile
 GROQ_BASE_URL=https://api.groq.com/openai/v1
 
-# Opcional si usas core.llm_client con Gemini
 LLM_PROVIDER=groq
 LLM_MODEL=llama-3.3-70b-versatile
 LLM_TEMPERATURE=0.2
-GEMINI_API_KEY=
-GEMINI_MODEL=gemini-3-flash-preview
 
-# Opcional para metricas de costo
 INPUT_COST_PER_1M_TOKENS=0.0
 OUTPUT_COST_PER_1M_TOKENS=0.0
 
-# Checkpointing del grafo: development, staging o production
 DOCOPS_ENV=development
-SQLITE_DB_PATH=docops_checkpoints.db
-DATABASE_URL=
 ```
 
 4. Verificar que existan documentos en `data/`:
@@ -148,7 +145,7 @@ streamlit run app.py
 
 La interfaz permite:
 
-- Hacer N preguntas desde la caja de chat, sin queries hardcodeadas.
+- Hacer varias preguntas desde la caja de chat, sin queries hardcodeadas.
 - Mantener una conversación por sesión mediante un `thread_id`.
 - Ver la respuesta final del agente como mensaje del bot.
 - Revisar la traza completa del grafo en expanders: Planner, Retriever, Executor, Verifier y Human Gate si aparece.
@@ -181,7 +178,7 @@ python -m agents.multi_agent_graph
 
 Este modo conserva el comportamiento de demo definido en `agents/multi_agent_graph.py`, incluyendo los ejemplos hardcodeados del bloque `__main__` y el fallback del `executor_agent`.
 
-### Ejecutar demo PIPELINE RAG interactiva
+### Ejecutar demo del pipeline RAG
 
 ```bash
 python main_rag.py
@@ -198,8 +195,7 @@ Este script técnico:
 
 El script contiene pausas con `Enter` para mostrar cada etapa paso a paso.
 
-
-Herramientas disponibles:
+### Herramientas del agente ReAct
 
 - `search_docs["query"]`: busca en los documentos indexados.
 - `lookup["term"]`: busca un término dentro del último contexto recuperado.
@@ -261,7 +257,7 @@ Crea una colección ChromaDB persistente en `./chroma_db`, indexa chunks y ejecu
 
 ### `rag/retrieval.py`
 
-Implementa técnicas avanzadas de recuperación:
+Implementa técnicas de recuperación:
 
 - BM25.
 - Hybrid search.
@@ -269,7 +265,7 @@ Implementa técnicas avanzadas de recuperación:
 
 ### `agents/`
 
-Contiene tres niveles de agente:
+Contiene los agentes principales:
 
 - `ReactAgent`: ciclo Thought/Action/Observation con tools. Usa `agents.tools` para consultar ChromaDB. Si la colección `bigbang_docs` no existe, el tool la crea automáticamente, carga los PDFs desde `data/`, aplica chunking por página e indexa los chunks en `chroma_db/`.
 - `multi_agent_graph`: sistema LangGraph con planner, retriever, executor, verifier y gate humano.
@@ -291,7 +287,7 @@ Configura checkpointing para LangGraph:
 - Los documentos fuente viven en `data/`.
 - ChromaDB persiste en `chroma_db/`.
 - `main_rag.py` elimina `chroma_db/` al iniciar para reconstruir el índice.
-- `agents.tools` crea o reutiliza la colección automáticamente si no existe.
+- `agents.tools` crea o reutiliza la colección `bigbang_docs` automáticamente si no existe.
 
 ## Problemas comunes
 
@@ -306,7 +302,6 @@ export GROQ_API_KEY="tu_clave"
 ### Primera ejecución lenta
 
 Es normal. `sentence-transformers` descarga modelos locales la primera vez.
-
 
 ### Respuestas sin contexto
 
